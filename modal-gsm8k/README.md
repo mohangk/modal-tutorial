@@ -26,6 +26,37 @@ Python is selected as 3.12. Dependencies stay pinned to `modal==1.6.1` and
 `modal-dojo==0.1.1`: Dojo requires that exact Modal version. Modal 1.6.1 does not
 support Python 3.15+. Use this project's `uv run modal`, rather than a global CLI.
 
+## Dashboard idle costs
+
+Dojo 0.1.1 deploys `dojo-dashboard` with `min_containers=1`, keeping a CPU
+container warm even without visitors. On 2026-11-28 we changed the live dashboard
+function to **`min_containers=0`**, allowing it to scale to zero when idle. It
+remains deployed; the next visit may wait for a cold start.
+
+**Redeploying the dashboard restores Dojo's default of 1.** Reapply this override
+after a redeployment, from this folder:
+
+```bash
+uv run python - <<'PY'
+import modal
+
+dashboard = modal.Function.from_name(
+    "dojo-dashboard", "fastapi_app", environment_name="main"
+)
+dashboard.update_autoscaler(min_containers=0)
+PY
+```
+
+Check the live configuration with:
+
+```bash
+uv run modal function info dojo-dashboard/fastapi_app --env main
+```
+
+This changes only the web function's warm-container minimum. Dojo's scheduled
+maintenance jobs remain enabled and can still use compute. See
+[Modal's autoscaling documentation](https://modal.com/docs/guide/scale).
+
 ## Scripts
 
 | File | What it does |

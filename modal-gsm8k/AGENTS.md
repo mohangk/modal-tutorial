@@ -179,7 +179,12 @@ It validates the pipeline; it does not meaningfully train the model.
   `huggingface-cache`, `slime-qwen3_5_4b_recipe-checkpoints`,
   `slime-qwen3_5_4b_recipe-data`, `modal-dojo-metadata`,
   `modal-dojo-dashboard-overlay`.
-- The `dojo-dashboard` app is deployed and running.
+- On 2026-11-28, changed `dojo-dashboard/fastapi_app` in workspace `mohangk`,
+  environment `main`, from `min_containers=1` to `0` using
+  `Function.update_autoscaler`. The app remains deployed and can scale to zero.
+  Dojo's scheduled maintenance jobs remain enabled. Redeploying the dashboard
+  restores the package's default of 1; reapply the override as documented in
+  `README.md` under "Dashboard idle costs". Do not edit the installed package.
 - Next run should reuse cached image layers, but must still download weights and
   prepare the dataset once. After that, the HF cache volume is committed and
   subsequent runs reuse the weights.

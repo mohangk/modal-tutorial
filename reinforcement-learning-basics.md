@@ -279,6 +279,11 @@ Other cost notes:
   Those are cached or committed to Volumes and reused later.
 - A stopped app's containers are gone. Reuse comes from image caches and Volumes.
 - With `colocate=True`, training and rollout generation share the same GPU(s).
+- Dashboard compute is separate from training. Dojo 0.1.1 keeps its web function
+  warm by default, even after training ends. On 2026-11-28 we set its live
+  `min_containers` to 0 to allow idle scale-down; scheduled maintenance remains
+  enabled. Dashboard redeployment resets this override. See
+  [dashboard idle costs](modal-gsm8k/README.md#dashboard-idle-costs).
 
 ## Open questions to explore
 
